@@ -586,6 +586,16 @@ body,
   from { opacity: 0; transform: translateX(24px); }
   to { opacity: 1; transform: translateX(0); }
 }
+/* Clipy Local opens Settings with showModal(), which draws the sheet in the
+   top layer: .popover-shell's overflow: hidden no longer clips its slide-in,
+   so for 200 ms the page itself is wider than the window. On Windows,
+   WebView2's classic scrollbars then take 15px each way, the fixed 340x503
+   popover no longer fits what is left, and both bars flash on every open and
+   can stay, cropping the tabs and rows. The page never scrolls; the sheet
+   scrolls inside itself. */
+html:has(dialog.clipy-sheet:modal) {
+  overflow: hidden;
+}
 @media (prefers-reduced-motion: reduce) {
   .clipy-sheet, .clipy-fade-in, .clipy-water, .clipy-water::before { animation: none; transition: none; }
 }
