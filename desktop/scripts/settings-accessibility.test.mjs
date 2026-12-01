@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createElement as h } from "react";
@@ -102,4 +103,24 @@ test("the Settings window renders the linked tabs without a dialog", async () =>
   const panel = windowMarkup.match(/<div id="([^"]+)" role="tabpanel" aria-labelledby="([^"]+)"/);
   assert.ok(panel && windowMarkup.includes(`id="${panel[2]}" aria-controls="${panel[1]}" tabindex="0"`));
   assert.ok(render("sheet").includes("<dialog"));
+});
+
+test("the modal Settings sheet cannot make the popover page scroll", () => {
+  // Clipy Local opens Settings with showModal(), so the sheet is drawn in the
+  // top layer, where .popover-shell's overflow: hidden does not clip its
+  // slide-in. On Windows, WebView2's classic scrollbars then appear on the
+  // fixed 340x503 page and can stay after the animation ends.
+  const css = readFileSync(fileURLToPath(new URL("../src/styles.css", import.meta.url)), "utf8");
+  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+    ([, selector, body]) => ({ selector: selector.trim(), body }),
+  );
+  assert.ok(
+    rules.some((r) => /^@keyframes slide-in/.test(r.selector) || /transform:\s*translateX\(\s*24px/.test(r.body)),
+    "The sheet still slides in from the side, which is what overflows",
+  );
+  const guard = rules.find((r) =>
+    r.selector.split(",").some((s) => /^html:has\(\s*dialog\.clipy-sheet:modal\s*\)$/.test(s.trim())),
+  );
+  assert.ok(guard, "A rule keeps the page from scrolling while the modal Settings sheet is open");
+  assert.match(guard.body, /overflow:\s*hidden/);
 });
