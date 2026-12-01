@@ -189,8 +189,11 @@ pub fn read_local_recording(app: AppHandle, id: String) -> Result<LocalRecording
     read(&app, &id).map_err(|e| format!("{e:#}"))
 }
 
+/// Async because it builds a window: on Windows, building a webview window in
+/// a synchronous command deadlocks WebView2 (see `WebviewWindowBuilder`), and
+/// the viewer opened from the Local library stayed a blank white window.
 #[tauri::command]
-pub fn show_local_viewer(app: AppHandle, id: String) -> Result<(), String> {
+pub async fn show_local_viewer(app: AppHandle, id: String) -> Result<(), String> {
     show(&app, &id).map_err(|e| format!("{e:#}"))
 }
 
