@@ -1058,7 +1058,11 @@ pub fn get_webcam_bubble_state(app: AppHandle) -> WebcamBubbleStateDto {
     }
 }
 
-const WEBCAM_CONTROLS_WIDTH: f64 = 132.0;
+/// The pill in `WebcamControls.tsx` is 140pt (close and three sizes, 28pt
+/// each, with their gaps and padding) and its shadow spreads 5pt past each
+/// side. Narrower, the pill's ends are clipped, and on Windows WebView2 draws
+/// a horizontal scrollbar under it. Keep in step with `tauri.conf.json`.
+const WEBCAM_CONTROLS_WIDTH: f64 = 150.0;
 const WEBCAM_CONTROLS_HEIGHT: f64 = 52.0;
 
 fn position_webcam_controls_window<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
